@@ -1,0 +1,62 @@
+[
+  [
+    "01-home",
+    "CampusMart | Marketplace",
+    "CampusMart is a multi-vendor campus marketplace built for student societies, shops, buyers and administrators. This is the production build running locally against a real PostgreSQL database. The home page uses time based cached data and responsive Next Image assets. The seeded database contains fifty vendors, two thousand products, five hundred users and five thousand historical orders. The navigation provides access to search, categories and storefronts."
+  ],
+  [
+    "02-search",
+    "Search and filter",
+    "A visitor enters calculus in the catalogue and selects the books category with a price range. Results are produced by parameterized database queries. The page supports a search query, category, price thresholds, sort order and cursor pagination. The search box also provides client-side suggestions. The server renders the product cards and reuses tagged cached data so repeated requests avoid unnecessary database work."
+  ],
+  [
+    "03-return-login",
+    "Protected reservation",
+    "The visitor opens the second-hand calculus textbook and selects reserve. Because no session is present, the server sends the visitor to login with an internal next parameter. Email and password are validated, and bcrypt checks the password hash. The session cookie is signed, HTTP only and SameSite Lax. The application validates the redirect target before returning the buyer to the original product."
+  ],
+  [
+    "04-product",
+    "Product detail and live stock",
+    "The product detail includes its vendor, price, description, image, stock counter, reservation form and review list. The product shell uses cached data and the reviews stream through a suspense boundary. The live stock badge polls the stock endpoint every four seconds without reloading the page. The page also has product structured data and metadata, which helps search engines understand the listing."
+  ],
+  [
+    "05-vendor-dashboard",
+    "Vendor dashboard",
+    "A vendor signs in with a vendor account. The dashboard displays the number of products, incoming orders and completed sales. A separate sidebar persists as the vendor navigates between products, orders and the dashboard. The server checks the session role and scopes each query to the authenticated vendor. Pending vendors may prepare drafts and need administrator approval before publishing."
+  ],
+  [
+    "06-edit-price",
+    "Edit and publish",
+    "The vendor opens the calculus textbook in the product management area. They change the price to eighty eight thousand eight hundred eighty eight minor units, equivalent to eight hundred eighty eight rupees and eighty eight paisa. The server action validates the form, checks product ownership, updates the database and invalidates the products cache, the individual product tag and the affected public paths."
+  ],
+  [
+    "07-published-price",
+    "On-demand cache invalidation",
+    "The buyer revisits the product page in a separate browser context. The public price now shows the edited value of eight hundred eighty eight rupees and eighty eight paisa. The test also restores the original price afterwards. This demonstrates that the cached public catalogue data can be updated with a server action. The normal time-based refresh interval for public product data is sixty seconds."
+  ],
+  [
+    "08-successful-reservation",
+    "Atomic reservation: winner",
+    "For the concurrency test, we create an isolated product with only one unit available. Two authenticated buyers submit reservations at nearly the same time from independent browser contexts. PostgreSQL performs a conditional update inside a transaction. One buyer acquires the last unit, receives an order number and sees the reservation detail with the exact quantity and calculated total."
+  ],
+  [
+    "09-stock-conflict",
+    "Atomic reservation: conflict",
+    "The second buyer receives a clear insufficient stock message. The transaction changes the stock only when the current stock is at least the requested quantity, so the inventory cannot become negative and the losing request does not create an order. The automated test demonstrates exactly one success and one failure. This provides repeatable evidence for the concurrency requirement in the semester brief."
+  ],
+  [
+    "10-ownership-404",
+    "Private orders",
+    "The losing buyer attempts to open the winning buyer's order by entering the order URL. Request-time authorization detects that the order belongs to a different buyer and returns a page not found response. The server component also has an independent ownership check. This prevents disclosure of another student's order details even when a valid identifier can be guessed."
+  ],
+  [
+    "11-admin-overview",
+    "Administration and moderation",
+    "The platform administrator signs in using an administrator account. A role-protected dashboard displays user, vendor, product and order counts. The administrator can approve or suspend vendors and access content moderation. The application never allows an account to self-register as an administrator. Changes to vendor status invalidate public vendor and product caches to keep the catalogue consistent."
+  ],
+  [
+    "12-vendor-moderation",
+    "Verification and conclusion",
+    "The final screen shows the vendor moderation area. The project passed thirteen validation tests, the buyer browser test and the concurrent reservation scenario. The query benchmark measured forty one database queries before joining vendor and rating data, and one query after. Mobile Lighthouse reports and build output are saved as evidence. The technical report describes the measured results, limitations and production hosting setup."
+  ]
+]

@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: campusmart
+      POSTGRES_USER: campusmart
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set database password}
+    volumes:
+      - campus_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U campusmart -d campusmart"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://campusmart:${POSTGRES_PASSWORD}@db:5432/campusmart
+      SESSION_SECRET: ${SESSION_SECRET:?set session secret}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:?set revalidation secret}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    ports:
+      - "3000:3000"
+    volumes:
+      - campus_uploads:/app/public/uploads
+volumes:
+  campus_db:
+  campus_uploads:

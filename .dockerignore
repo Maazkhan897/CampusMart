@@ -1,0 +1,10 @@
+node_modules
+.next
+.next-analysis
+.pgdata
+.git
+.env*
+evidence
+deliverables
+public/uploads
+test-results

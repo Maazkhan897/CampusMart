@@ -1,0 +1,5 @@
+Webpack bundle analyzer, before and after deferring Search suggestions
+nav.tsx: 1463 parsed bytes, 785 gzip before; 1174 parsed, 670 gzip after.
+Decrease: 19.8% parsed, 14.6% gzip.
+Suggestions deferred module: 546 parsed bytes, 389 gzip bytes.
+Largest framework chunk: 245747 parsed, 68286 gzip bytes in baseline.

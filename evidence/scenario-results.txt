@@ -1,0 +1,5 @@
+Guest reserve login returns to product: PASS
+On-demand price invalidation: PASS
+Concurrent browser requests: exactly one reservation PASS
+Order ownership check: PASS
+Admin role and vendor management: PASS
