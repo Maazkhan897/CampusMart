@@ -73,6 +73,17 @@ table([['app/ branch','Routes'],['(marketing)','/ ; /help/[[...slug]]'],['(shop)
 body('Route groups share layouts without appearing in URLs. Marketing and shop use the navigation, search and footer. Auth has a compact centered form. Each protected section contains a persistent role-specific sidebar. The shop template remounts on navigation for an entry animation; a persistent layout would keep the animation wrapper mounted.')
 body('Segment loading files display skeleton cards, error boundaries expose a retry button and not-found files render accessible missing-resource pages. The root layout declares the metadata title template and a locally hosted Inter font.')
 end()
+header('Application folder tree')
+body('The listing below records every file in src/app at submission time. Folder paths are relative to src/app, and route groups appear in parentheses.')
+files=(ROOT/'evidence/app-tree.txt').read_text(encoding='utf-8').splitlines()
+columns=[files[:(len(files)+1)//2],files[(len(files)+1)//2:]]
+C.setFont('Courier',7.4);C.setFillColor(DARK)
+for col, names in enumerate(columns):
+ for i,name in enumerate(names):
+  C.drawString(42+col*258,y-i*12,name)
+y-=max(map(len,columns))*12+14
+body('The full source folder structure is also available in evidence/app-tree.txt. Route-specific error, loading and not-found files are included in this listing.')
+end()
 header('04  Rendering and caching')
 table([['Route','Strategy and justification'],['Home; vendor detail','60-second cached server data and prerendered pages. Public content is SEO friendly and can tolerate a brief freshness window.'],['Catalogue; product detail','Cached catalogue and product queries tagged products/product:id. Query parameters and reviews stream through request-time boundaries. Immediate tag updates after edits keep pricing fresh.'],['Category catch-all','Top-level params generated at build; deeper paths generated on request. Category results reuse the same timed catalogue cache.'],['Help','All known article paths are generated at build. Static informational content minimizes requests and supports indexing.'],['Protected areas','Cookie-dependent SSR data is resolved for each request. Cache Components emits a reusable shell, while the private data streams dynamically and is never shared.'],['Stock','Client component fetches a no-store route every four seconds. This gives fresh stock without rebuilding the product page.'],['Reviews','Suspense boundary and connection() force request-time rendering. The product shell can appear before reviews.']],[132,379])
 body('Next.js 16 Cache Components implements Partial Prerendering. The build identifies static, partial and dynamic outputs rather than using legacy route-level ISR labels. Public cached functions specify stale/revalidate 60 seconds and expiry 3600 seconds.')
@@ -106,6 +117,17 @@ table([['Index','Purpose'],['products_category_price','Partial published index s
 body('The benchmark temporarily drops each tested index inside a transaction, runs EXPLAIN ANALYZE with BUFFERS, rolls back the index drop and measures the indexed plan. Raw plans are included in evidence/query-plans.txt.')
 table([['Query','Before ms','After ms','Observation'],['Category/price','0.382','0.383','Fewer buffers (8 to 5); similar timing'],['Buyer orders','0.602','0.129','Sequential to bitmap index scan'],['Vendor products','0.316','0.311','47 to 6 shared buffers'],['Deep pagination','1.681','0.048','OFFSET 1800 vs keyset']],[140,82,82,207])
 body('Timings are single-run local measurements and are sensitive to cache warmth and dataset size. The larger cost reductions and buffer counts show the access-path improvements.')
+end()
+header('Execution plan and N+1 evidence')
+body('Selected lines from actual EXPLAIN (ANALYZE, BUFFERS) results are reproduced below. The complete unabridged execution plans are supplied in evidence/query-plans.txt.')
+table([['Query','Before index','After index'],
+['Category and price','Index Scan using products_price; Rows Removed by Filter: 96; Buffers: shared hit=8; Execution Time: 0.382 ms','Index Only Scan using products_category_price; Index Cond: (category_id = 2); Buffers: shared hit=5; Execution Time: 0.383 ms'],
+['Buyer orders','Seq Scan on orders; Rows Removed by Filter: 4988; Buffers: shared hit=37; Execution Time: 0.602 ms','Bitmap Index Scan on orders_buyer_date; Bitmap Heap Scan; Buffers: shared hit=14; Execution Time: 0.129 ms'],
+['Vendor products','Seq Scan on products; Rows Removed by Filter: 1960; Buffers: shared hit=47; Execution Time: 0.316 ms','Index Only Scan using products_vendor; Index Cond: (vendor_id = 10); Buffers: shared hit=6; Execution Time: 0.311 ms']],[87,212,212])
+sub('Deep pagination')
+body('OFFSET 1800 LIMIT 20 scanned 1,820 index rows (49 shared buffers, 1.681 ms). The cursor query WHERE id > 1800 LIMIT 20 scanned 20 rows (4 shared buffers, 0.048 ms). This is a measured improvement of about 35 times for this test.')
+sub('N+1 analysis')
+body('The baseline catalogue retrieved 20 products in one query, then requested the vendor name and average review rating separately per product, for 41 total queries. Replacing these lookups with joins to vendors and preaggregated reviews produced the same information in one query, a reduction of 40 database round trips. The actual benchmark prints: N+1: 41 queries; joined query: 1.')
 end()
 header('08  Full-stack workflow and security')
 body('Registration validates email, name, password and an allowed role; vendor accounts begin pending. Passwords are hashed using bcrypt. A signed expiring JWT is stored in an HttpOnly SameSite=Lax cookie. Secure is enabled for production HTTPS URLs. Login is limited to ten attempts per email in a fifteen-minute window.')
