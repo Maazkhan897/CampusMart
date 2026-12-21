@@ -1,0 +1,10 @@
+CREATE INDEX IF NOT EXISTS products_category_price ON products(category_id,price_cents,id) WHERE status='published';
+CREATE INDEX IF NOT EXISTS products_vendor ON products(vendor_id,id);
+CREATE INDEX IF NOT EXISTS products_price ON products(price_cents,id) WHERE status='published';
+CREATE INDEX IF NOT EXISTS orders_buyer_date ON orders(buyer_id,created_at DESC);
+CREATE INDEX IF NOT EXISTS items_product ON order_items(product_id);
+CREATE INDEX IF NOT EXISTS items_order ON order_items(order_id);
+CREATE INDEX IF NOT EXISTS images_product ON product_images(product_id,position);
+CREATE INDEX IF NOT EXISTS categories_parent ON categories(parent_id);
+CREATE INDEX IF NOT EXISTS wishlist_product ON wishlist_items(product_id);
+CREATE INDEX IF NOT EXISTS reviews_user ON reviews(user_id);
