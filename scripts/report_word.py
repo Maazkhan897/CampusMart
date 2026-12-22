@@ -7,6 +7,7 @@ import pymupdf
 from docx import Document
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+from docx.opc.constants import RELATIONSHIP_TYPE
 from docx.shared import Inches, Pt, RGBColor
 from PIL import Image
 
@@ -66,6 +67,27 @@ def header(title, subtitle=''):
 
 def body(text):
     document.add_paragraph(text)
+
+
+def project_link(url):
+    p = document.add_paragraph('GitHub repository: ')
+    relationship = p.part.relate_to(url, RELATIONSHIP_TYPE.HYPERLINK, is_external=True)
+    hyperlink = OxmlElement('w:hyperlink')
+    hyperlink.set(qn('r:id'), relationship)
+    run = OxmlElement('w:r')
+    properties = OxmlElement('w:rPr')
+    color = OxmlElement('w:color')
+    color.set(qn('w:val'), '164B38')
+    underline = OxmlElement('w:u')
+    underline.set(qn('w:val'), 'single')
+    properties.append(color)
+    properties.append(underline)
+    run.append(properties)
+    text = OxmlElement('w:t')
+    text.text = url
+    run.append(text)
+    hyperlink.append(run)
+    p._p.append(hyperlink)
 
 
 def sub(text):

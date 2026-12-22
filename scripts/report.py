@@ -20,6 +20,9 @@ def header(title,subtitle=''):
 def body(text):
  global y
  p=Paragraph(escape(text),style);_,h=p.wrap(W-84,600);p.drawOn(C,42,y-h);y-=h+12
+def project_link(url):
+ global y
+ p=Paragraph(f'GitHub repository: <link href="{escape(url)}" color="#164b38"><u>{escape(url)}</u></link>',style);_,h=p.wrap(W-84,600);p.drawOn(C,42,y-h);y-=h+12
 def sub(text):
  global y
  C.setFillColor(GREEN);C.setFont('Helvetica-Bold',14);C.drawString(42,y,text);y-=23
@@ -43,6 +46,7 @@ sub('Submission details')
 body('Course: AWT (CSC337) | Section: BAI-6 | COMSATS University Islamabad')
 table([['Team member','Registration number'],['Maaz Khan','SP24-BAI-024'],['Muhammad Hamza Habib','SP24-BAI-034'],['Shafi Azam','SP24-BAI-047']],[310,201])
 body('Submitted to: __________________________')
+project_link('https://github.com/Maazkhan897/CampusMart')
 body('AI declaration: substantial implementation, tests and this report were generated with Codex assistance. The team must review the source and be able to explain the logic during the viva.')
 end()
 header('01  Scope and requirements')
